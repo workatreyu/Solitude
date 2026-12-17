@@ -765,7 +765,9 @@ function brand() { return S.name ? S.name + '’s solitude' : 'Solitude'; }
 function paintBrand() { var wm = document.querySelector('#bar .wm'); if (wm) wm.textContent = brand(); if (!HOSTED) { try { document.title = brand(); } catch (e) {} } }
 function render(keep) {
   calcDutyEnd(); paintBrand();
-  if (listsRoll()) soon();
+  // Clearing a list on schedule is housekeeping, not an edit. It is stored on this device only and does not change the
+  // save time, so it can never make an older copy look newer than what is saved in the account.
+  if (listsRoll()) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   V.dayK = todayK();
   var main = $('#main'), y = window.scrollY, sig = keep ? sigOf(document.activeElement) : '';
   var html = (V.screen && SCREENS[V.screen] ? SCREENS[V.screen] : VIEWS[V.tab] || viewToday)();
