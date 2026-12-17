@@ -13,6 +13,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Solitude">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="A planner for a first enlistment, with a Security+ study game inside. Installs to the Home Screen and works offline.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Solitude">
+<meta property="og:description" content="Run the day, work the plan, leave with the job. A planner for a first enlistment with a Security+ study game. Works offline, no account.">
+<meta property="og:image" content="og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#eef2fb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c101c" media="(prefers-color-scheme: dark)">
 <style>
@@ -45,7 +51,7 @@ a{color:var(--accent)}
 .btn.wide{display:flex;width:100%}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .between{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.view{animation:in .2s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.view{animation:in .2s ease-out}.view.still{animation:none}@keyframes in{from{opacity:0;transform:translateY(6px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Shell */
@@ -63,11 +69,14 @@ a{color:var(--accent)}
 .back{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--line);background:var(--glass2);font-weight:700;color:var(--accent);margin-bottom:8px}
 
 /* Inputs */
-input[type=text],input[type=date],textarea{width:100%;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--glass2);padding:10px 12px;font-size:16px}
+input[type=text],input[type=date],input[type=time],input[type=search],textarea{width:100%;min-width:0;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--glass2);padding:10px 12px;font-size:16px;-webkit-appearance:none;appearance:none}
+input[type=search]::-webkit-search-cancel-button,input[type=time]::-webkit-calendar-picker-indicator{display:none}
+input::-webkit-date-and-time-value{text-align:left}
+[hidden]{display:none!important}
 textarea{min-height:84px;resize:vertical;line-height:1.4}
 label.lb{display:block;font-size:13px;color:var(--ink3);margin:10px 0 5px;font-weight:600}
-.field{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.field input{text-align:center;font-weight:800;font-size:20px}
+.field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.field input{text-align:center;font-weight:800;font-size:20px}.field input[type=date]{font-size:16px;font-weight:700}.field input::-webkit-date-and-time-value{text-align:center}
 .seg{display:flex;padding:4px;border-radius:999px;background:var(--glass2);border:1px solid var(--line);margin:6px 0 14px}
 .seg button{flex:1;min-height:44px;border:0;background:none;border-radius:999px;font-weight:700;color:var(--ink3)}
 .seg button[aria-pressed=true]{background:var(--accent);color:var(--accentInk)}
@@ -92,6 +101,38 @@ label.lb{display:block;font-size:13px;color:var(--ink3);margin:10px 0 5px;font-w
 .strip i{display:block;flex:1;border-radius:3px}.strip i.on{background:var(--okSolid)}
 .sched{list-style:none;padding:0}.sched li{display:flex;gap:12px;padding:7px 0;border-top:1px solid var(--hair)}.sched li:first-child{border-top:0}.sched time{flex:none;width:60px;font-weight:700;font-variant-numeric:tabular-nums}
 .alert{border-color:var(--warn);background:var(--warnBg)}
+.tags{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.ring.full .val{filter:drop-shadow(0 0 5px var(--okSolid))}
+.chk>span:nth-child(2){flex:1;min-width:0}.chk .stk{flex:none}
+/* Text a person typed can be one long unbroken string. It wraps instead of pushing the page sideways. */
+.chk b,.chk small,.between>h2,.hist span,details p,.ev small{overflow-wrap:anywhere}.between>h2,.hist span{min-width:0}
+.chk.sm{min-height:48px;padding:6px 12px;border-radius:14px}.chk.sm .box{width:24px;height:24px;font-size:13px}.chk.sm b{font-weight:600}
+.chk.pop .box{animation:pop .3s ease-out}@keyframes pop{0%{transform:scale(.55)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+/* Now: the one card with a solid color, so the eye lands on it first. */
+.now{background:linear-gradient(135deg,#2156d4,#6a3fd8);color:#fff;border-color:rgba(255,255,255,.24);box-shadow:0 14px 34px rgba(54,64,190,.32),inset 0 1px 0 rgba(255,255,255,.28)}
+.now .between{align-items:center}
+.now .nl{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:rgba(255,255,255,.88);margin:0}
+.now .nleft{flex:none;font-size:12.5px;font-weight:800;background:rgba(255,255,255,.2);padding:3px 10px;border-radius:999px;white-space:nowrap}
+.now .nt{font:800 24px/1.15 ui-rounded,-apple-system,system-ui,sans-serif;letter-spacing:-.01em;margin:6px 0 12px;overflow-wrap:anywhere}
+.now .bar{height:8px;background:rgba(255,255,255,.26)}.now .bar i{background:#fff}
+.now .nn{margin:10px 0 0;font-size:14.5px;color:rgba(255,255,255,.94);overflow-wrap:anywhere}
+.sched li.cur{font-weight:800;color:var(--accent)}.sched li.past{color:var(--ink3)}.sched li.past time{font-weight:600}.sched span{min-width:0;overflow-wrap:anywhere}
+.cu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cu button{min-width:0;min-height:84px;border-radius:16px;border:1px solid var(--hair);background:var(--glass2);padding:9px 4px;text-align:center}
+.cu b{display:block;font:800 21px/1.15 ui-rounded,system-ui,sans-serif}.cu span{display:block;font-size:12px;line-height:1.25;color:var(--ink3)}.cu small{display:block;font-size:11.5px;color:var(--ink2);margin-top:2px}
+.news{padding-left:20px}.news li{margin:6px 0;color:var(--ink2);font-size:14.5px}.news b{color:var(--ink)}
+/* Day plans and checklists */
+.prow{display:grid;grid-template-columns:112px minmax(0,1fr) 44px;gap:8px;margin-bottom:8px;align-items:center}.prow input{min-height:44px;padding:8px 10px}.prow input[type=time]{padding:8px 6px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}.prow input::-webkit-date-and-time-value{text-align:center}
+.lrow{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;margin-bottom:8px;align-items:center}.lrow input{min-height:44px}.lrow.add{grid-template-columns:minmax(0,1fr) auto;margin-top:10px}
+/* Search */
+.qrow{display:flex;gap:8px;margin:6px 0 12px}.qrow input{flex:1}
+.hit{display:block;width:100%;text-align:left;min-height:58px;padding:10px 12px;margin-bottom:8px;border-radius:16px;border:1px solid var(--line);background:var(--glass)}
+.hit .pill{background:var(--track);color:var(--ink2);margin-bottom:4px}.hit b{display:block}.hit small{display:block;color:var(--ink2);font-size:13.5px;overflow-wrap:anywhere}
+mark{background:var(--warnBg);color:inherit;border-radius:4px;padding:0 2px}
+#upd{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:7;display:flex;gap:10px;align-items:center;max-width:calc(100% - 24px);background:var(--ink);color:var(--glass2);padding:6px 6px 6px 16px;border-radius:999px;font-weight:700;font-size:14.5px;box-shadow:var(--shadow);white-space:nowrap}
+#upd button{min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--accent);color:var(--accentInk);font-weight:800}
+/* Wide screens: Today becomes a two-column board, the reading pages stay a comfortable width. */
+@media (min-width:960px){#bar,main{max-width:1000px}.view{max-width:600px;margin:0 auto}.view.wide{max-width:none;column-count:2;column-gap:14px}.view.wide>*{break-inside:avoid}.view.wide>.hero{column-span:all}}
 
 /* Plan */
 .phase{margin:20px 2px 8px}.phase .pn{font-size:12.5px;font-weight:800;color:var(--goal);text-transform:uppercase;letter-spacing:.06em}
@@ -115,7 +156,7 @@ label.lb{display:block;font-size:13px;color:var(--ink3);margin:10px 0 5px;font-w
 .split{list-style:none;padding:0}.split li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--hair)}.split li:first-child{border-top:0}
 .split b{font-variant-numeric:tabular-nums}.split li.hl{font-weight:800;color:var(--ok)}
 .bill{display:grid;grid-template-columns:1fr 96px 44px;gap:8px;margin-bottom:8px;align-items:center}
-.bill input{min-height:44px}.bill .x{width:44px;height:44px;border-radius:50%;border:1px solid var(--hair);background:var(--glass2);font-size:18px;color:var(--ink3)}
+.bill input{min-height:44px}.x{width:44px;height:44px;border-radius:50%;border:1px solid var(--hair);background:var(--glass2);font-size:18px;color:var(--ink3)}
 .ord{padding-left:22px}.ord li{margin:9px 0}.ord span{display:block;color:var(--ink2);font-size:14.5px}
 .tbl{width:100%;border-collapse:collapse;font-size:15px}.tbl td{padding:8px 0;border-top:1px solid var(--hair);vertical-align:top}.tbl tr:first-child td{border-top:0}.tbl td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.tbl small{display:block;color:var(--ink3);font-size:12.5px;font-weight:400}
 .goalrow{margin-top:12px}.goalrow .between{font-size:14.5px;margin-bottom:5px}
@@ -145,7 +186,7 @@ details ul{padding-left:20px;margin-bottom:10px}details li{margin:7px 0}.src{fon
 <header id="bar">
   <span class="wm">Solitude</span>
   <span id="save" role="status">Saved on this phone</span>
-  <button id="gear" aria-label="Settings and backup"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/></svg></button>
+  <button id="gear" aria-label="Settings and backup"><svg viewBox="0 0 24 24"><path d="M4 7h9.500M18.500 7H20M4 12h3.500M12.500 12H20M4 17h9.500M18.500 17H20"/><circle cx="16" cy="7" r="2.300"/><circle cx="10" cy="12" r="2.300"/><circle cx="16" cy="17" r="2.300"/></svg></button>
 </header>
 <main id="main" tabindex="-1"></main>
 <nav id="tabs" aria-label="Sections">
@@ -156,7 +197,7 @@ details ul{padding-left:20px;margin-bottom:10px}details li{margin:7px 0}.src{fon
   <button data-tab="lib"><svg viewBox="0 0 24 24"><path d="M12 6c-2-1.500-5-1.500-8 0v13c3-1.500 6-1.500 8 0 2-1.500 5-1.500 8 0V6c-3-1.500-6-1.500-8 0zM12 6v13"/></svg>Library</button>
 </nav>
 <div id="toast" role="status" aria-live="polite"></div>
-<script>window.AS_BUILD = "2026.12.15-612a9c";</script>
+<script>window.AS_BUILD = "2026.12.17-4365b0";</script>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>
