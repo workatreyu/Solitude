@@ -1,8 +1,8 @@
 // Service worker for the stand-alone Solitude app. It keeps a copy of every file so the app opens with no connection.
 // VERSION changes whenever any file changes, which makes the browser fetch a fresh copy of everything once.
-var VERSION = '2026.12.17-3d3278';
+var VERSION = '2026.12.17-6957c7';
 var CACHE = 'solitude-' + VERSION;
-var FILES = ["./", "index.html", "data.js", "app.js", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "quest/", "quest/index.html", "quest/data.js", "quest/videos.js", "quest/app.js"];
+var FILES = ["./", "index.html", "data.js", "app.js", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "quest/", "quest/index.html", "quest/data.js", "quest/videos.js", "quest/app.js", "quest/manifest.webmanifest", "icons/quest-180.png", "icons/quest-192.png", "icons/quest-512.png"];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {

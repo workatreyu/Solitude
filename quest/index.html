@@ -6,12 +6,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex,nofollow">
-<link rel="manifest" href="../manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192.png">
-<link rel="apple-touch-icon" href="../icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="../icons/quest-192.png">
+<link rel="apple-touch-icon" href="../icons/quest-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Solitude">
+<meta name="apple-mobile-web-app-title" content="Sec+ Quest">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#e6eefb" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#070b17" media="(prefers-color-scheme: dark)">
@@ -504,11 +504,28 @@ claude-share{display:block}
 <script src="data.js"></script>
 <script src="videos.js"></script>
 <script src="app.js"></script>
-<style>#backhome{display:flex;align-items:center;justify-content:center;flex:none;width:34px;height:44px;margin:-9px -8px -9px -12px;font:600 26px/1 var(--sans);color:var(--accent);text-decoration:none;-webkit-tap-highlight-color:transparent}#backhome:focus-visible{outline:2px solid var(--accent);outline-offset:-4px;border-radius:12px}body.inrun #backhome{display:none}</style>
+<style>#backhome{display:flex;align-items:center;justify-content:center;flex:none;width:34px;height:44px;margin:-9px -8px -9px -12px;font:600 26px/1 var(--sans);color:var(--accent);text-decoration:none;-webkit-tap-highlight-color:transparent}#backhome:focus-visible{outline:2px solid var(--accent);outline-offset:-4px;border-radius:12px}body.inrun #backhome{display:none}
+#upd{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:99;display:flex;gap:10px;align-items:center;max-width:calc(100% - 24px);background:#10131a;color:#fff;padding:6px 6px 6px 16px;border-radius:999px;font:700 14.5px/1.2 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);white-space:nowrap}
+#upd button{min-height:44px;padding:0 16px;border-radius:999px;border:0;background:#2f6fe0;color:#fff;font:800 14.5px/1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;cursor:pointer}</style>
 <script>
 (function () {
   try { var b = document.getElementById('brand'); if (b) { var a = document.createElement('a'); a.id = 'backhome'; a.href = '../'; a.textContent = '\u2039'; a.setAttribute('aria-label', 'Back to Solitude'); b.parentNode.insertBefore(a, b); b.style.marginRight = 'auto'; } } catch (e) {}
-  try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('../sw.js').catch(function () {}); } catch (e) {}
+  // The offline worker, in case this page opens first. When a newer version takes over, offer a reload.
+  try {
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      var sw = navigator.serviceWorker, had = !!sw.controller;
+      sw.addEventListener('controllerchange', function () {
+        if (had && !document.getElementById('upd')) {
+          var d = document.createElement('div'); d.id = 'upd'; d.setAttribute('role', 'status');
+          d.innerHTML = '<span>New version ready</span><button type="button">Reload</button>';
+          d.querySelector('button').addEventListener('click', function () { location.reload(); });
+          document.body.appendChild(d);
+        }
+        had = true;
+      });
+      sw.register('../sw.js').catch(function () {});
+    }
+  } catch (e) {}
 })();
 </script>
 </body>

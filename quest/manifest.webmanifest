@@ -1,0 +1,18 @@
+{
+  "name": "Sec+ Quest",
+  "short_name": "Sec+ Quest",
+  "description": "A Security+ SY0-701 study game that works offline.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "../",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070b17",
+  "theme_color": "#070b17",
+  "categories": ["education"],
+  "icons": [
+    { "src": "../icons/quest-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "../icons/quest-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "../icons/quest-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
