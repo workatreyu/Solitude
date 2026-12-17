@@ -92,7 +92,7 @@ function clean(o) {
 var S = fresh();
 try { var raw = localStorage.getItem(KEY); if (raw) S = clean(JSON.parse(raw)); } catch (e) {}
 var bootTs = S.ts;
-var V = { tab: 'today', screen: null, mi: null, sel: null, open: {}, pf: 'all', lib: 'briefs', arm: null, rvk: null, q: '', hits: [], dp: 'w', le: null, bid: null, kid: null, eaosEdit: false, pop: null, dayK: '', ring: null };
+var V = { tab: 'today', screen: null, mi: null, sel: null, open: {}, pf: 'all', lib: 'briefs', arm: null, rvk: null, q: '', hits: [], dp: 'w', le: null, bid: null, kid: null, eaosEdit: false, pop: null, dayK: '', ring: null, used: false };
 
 var saveTm = 0;
 function persist() { clearTimeout(saveTm); saveTm = 0; S.ts = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} cloudSave(); }
@@ -780,11 +780,27 @@ function render(keep) {
   for (var i = 0; i < tb.length; i++) { var on = !V.screen && tb[i].dataset.tab === V.tab; tb[i].classList.toggle('on', on); if (on) tb[i].setAttribute('aria-current', 'page'); else tb[i].removeAttribute('aria-current'); }
   window.scrollTo(0, keep ? y : 0);
   if (sig) { var els = main.querySelectorAll('button,input,textarea,summary'); for (var j = 0; j < els.length; j++) if (sigOf(els[j]) === sig) { try { els[j].focus({ preventScroll: true }); } catch (e) {} break; } }
-  setSave();
+  setSave(); hotSave();
 }
 function go(t) { if (!VIEWS[t]) return; V.tab = t; V.screen = null; V.arm = null; render(); try { history.replaceState(null, '', '#' + t); } catch (e) {} }
+// Claude-hosted copy only: publishing a new version reloads a page that is open. Everything typed is already saved,
+// so the one thing to carry across is which screen was showing. Nothing here is needed for the app to start.
+var HOT = window.claude && window.claude.hot;
+function hotSave() { if (!HOT || typeof HOT.snapshot !== 'function') return; try { HOT.snapshot(function () { return { tab: V.tab, screen: V.screen, lib: V.lib, pf: V.pf, q: V.q, sel: V.sel }; }); } catch (e) {} }
+function hotLoad(d) {
+  if (!isObj(d) || V.used) return;
+  var ch = false;
+  if (VIEWS[d.tab] && d.tab !== V.tab) { V.tab = d.tab; ch = true; }
+  if (typeof d.screen === 'string' && SCREENS[d.screen] && d.screen !== 'welcome') { V.screen = d.screen; V.rvk = monK(todayK()); V.dp = dayType(todayK()); ch = true; }
+  if (d.lib === 'read') { V.lib = 'read'; ch = true; }
+  if (d.pf === 'todo') { V.pf = 'todo'; ch = true; }
+  if (typeof d.q === 'string' && d.q) { V.q = d.q.slice(0, 60); ch = true; }
+  if (RE.test(d.sel)) { V.sel = d.sel; setMonth(d.sel); ch = true; }
+  if (ch) render();
+}
 
 function onClick(e) {
+  V.used = true;
   var b = e.target.closest('button'); if (!b || b.disabled) return;
   var d = b.dataset, t = todayK();
   if (d.habit) { var was = !!dayRec(t)[d.habit]; setHabit(t, d.habit, !was); if (!was) V.pop = d.habit; save(); render(true); if (!was && score(t) === 4) toast('Full day. That is the whole job'); }
@@ -847,6 +863,7 @@ function onClick(e) {
 // Typing never triggers a full re-render: it would steal focus and close the keyboard. Only the totals are repainted.
 function onEdit(e) {
   if (swapping) return;
+  V.used = true;
   var el = e.target, d = el.dataset || {}, v = el.value;
   // A field also fires "change" when it loses focus, often because a button was just pressed. Repainting then would
   // replace that button mid-press and swallow the tap, so nothing is repainted unless the value really changed.
@@ -883,8 +900,8 @@ function start() {
   main.addEventListener('input', onEdit);
   main.addEventListener('change', onEdit);
   main.addEventListener('keydown', function (e) { var d = e.target && e.target.dataset; if (e.key === 'Enter' && d && d.ladd !== undefined) { e.preventDefault(); addItem(+d.ladd); } });
-  $('#tabs').addEventListener('click', function (e) { var b = e.target.closest('button[data-tab]'); if (b) go(b.dataset.tab); });
-  $('#gear').addEventListener('click', function () { V.screen = V.screen === 'settings' ? null : 'settings'; V.arm = null; render(); });
+  $('#tabs').addEventListener('click', function (e) { var b = e.target.closest('button[data-tab]'); if (b) { V.used = true; go(b.dataset.tab); } });
+  $('#gear').addEventListener('click', function () { V.used = true; V.screen = V.screen === 'settings' ? null : 'settings'; V.arm = null; render(); });
   window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (VIEWS[h] && (h !== V.tab || V.screen)) { V.tab = h; V.screen = null; render(); } });
   function flush() { if (saveTm) persist(); if (cloud.tm) cloudFlush(); }
   document.addEventListener('visibilitychange', function () {
@@ -899,6 +916,7 @@ function start() {
   if (questRead()) save();
   if (!HOSTED && !hints().data && untouched()) V.screen = 'welcome';
   derive(); render(); cloudInit(); offlineInit();
+  if (HOT && typeof HOT.ready === 'function') { try { HOT.ready(hotLoad); } catch (e) {} }
   // Twice a minute: move the Now card along, and redraw when the day rolls over at 03:00.
   setInterval(function () {
     if (document.hidden) return;
