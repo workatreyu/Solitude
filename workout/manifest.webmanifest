@@ -1,7 +1,7 @@
 {
   "name": "Gym 101 by Atreyu",
   "short_name": "Gym 101",
-  "description": "A free workout notebook. It shows you every lift, tells you what weight to use and catches you when you stop growing. Works offline.",
+  "description": "A workout notebook that shows you every lift and tells you the weight. Works offline.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

@@ -55,6 +55,8 @@ const Snd = (() => {
     /** Rustle that follows how fast the page is being pulled. 0 stops it. */
     rustle:v => { if (!v) { if (drag) { const q = drag; drag = null; try { q.g.gain.setTargetAtTime(0, ac.currentTime, .03); q.s.stop(ac.currentTime + .2); } catch (e) {} } return; } if (!wake()) return; try { if (!drag) { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = get('hiss', sr => hiss(sr, 1.1, 9)); s.loop = true; g.gain.value = 0; s.connect(g).connect(bus); s.start(0, Math.random()); drag = {s, g}; } drag.g.gain.setTargetAtTime(Math.min(.5, v * .32), ac.currentTime, .035); } catch (e) {} },
     wax:safe(k => play(get('wax' + (k % 3), sr => wax(sr, 60 + k % 3 * 5, 4 + k % 3)), .55, .95 + Math.random() * .1)),
+    /** A quick pen tick: a short stroke down, a longer one up. */
+    pen:safe(() => { const d = get('pen', sr => { const r = rng(77), n = Math.floor(sr * .23), d = new Float32Array(n), f = band(sr), g = band(sr); for (let i = 0; i < n; i++) { const t = i / n, v = t < .3 ? Math.sin(Math.PI * t / .3) * .7 : t < .38 ? .04 : Math.sin(Math.PI * Math.pow((t - .38) / .62, .8)); const w = r() * 2 - 1; d[i] = (f(w, 3200 + 2600 * t, .55) * .8 + g(w, 900, .9) * .3) * v * .8; } return d; }); play(d, .6, .96 + Math.random() * .1); }),
     rub:safe(() => play(get('rub', sr => wax(sr, 91, 6, .36)), .32, .62)),
     tap:safe((up = 1) => { tone(up > 0 ? 940 : 700, .05, .12, 0, 'triangle'); }),
     stick:safe(() => { play(get('wax0', sr => wax(sr, 60, 4)), .1, 2.2); const o = tone(320, .11, .5); o.frequency.exponentialRampToValueAtTime(95, ac.currentTime + .09); }),
