@@ -1,7 +1,7 @@
 {
-  "name": "Atreyu’s Workouts",
-  "short_name": "Workout",
-  "description": "A five-day lifting notebook you tick off. Works offline.",
+  "name": "Gym 101 by Atreyu",
+  "short_name": "Gym 101",
+  "description": "A free workout notebook. It shows you every lift, tells you what weight to use and catches you when you stop growing. Works offline.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

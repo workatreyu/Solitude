@@ -12,7 +12,7 @@ A planner for a first enlistment, with a Security+ study game inside. It install
 - **Calendar**: paydays, federal holidays, duty days and free weekends through the end of the contract.
 - **Library**: short briefs, book summaries and a search over all of it, your own notes included.
 - **Sec+ Quest**: a Security+ (SY0-701) study game. A finished mission ticks the study habit in the planner.
-- **Workout notebook** (`/workout/`): a seven-page lifting notebook with sets to tick, page turns and a one-tap reset. It installs on its own and has a printable PDF.
+- **Gym 101** (`/workout/`): a crayon workout notebook for beginners and up. It draws every lift, finds your weight, adds more when you earn it, times your rest and checks whether you are growing. Pages turn with your finger. Everyone who opens the link gets their own private copy, and there is a printable PDF with clickable boxes.
 
 ## Privacy
 
