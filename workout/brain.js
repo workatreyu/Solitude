@@ -45,24 +45,35 @@ const Brain = (() => {
       const id = did(slot) && (c.id || {})[slot] || used(slot), e = L[id], l = S.last[id]; let {lo, hi} = e, w = S.w[id], first = !!(c.find || {})[slot];
       if (e.neck) { const r = neck(); n = D.rest ? 2 : r[1]; lo = r[2]; hi = r[3]; w ??= r[0]; } else { if (easy()) n = Math.min(n, 2); if (e.u !== 'bw' && w === undefined) { first = true; w = S.lvl === 'new' ? e.b : to(e.b * 1.6, step(id)); } }
       const s = (c.s[slot] || []).slice(), r = clamp(S.tg[id] ?? (l && l.r.length && !e.neck ? Math.min(...l.r) + (l.w === w ? 1 : 0) : lo), Math.min(3, lo), hi); while (s.length < n) s.push(0);
-      return {slot, id, e, n:s.length, lo, hi, r, w:e.u === 'bw' ? 0 : w, first, s, done:s.every(Boolean), feel:(c.feel || {})[slot], last:l};
+      if (e.u === 'bw') w = 0; const z = s.filter(Boolean).pop(); return {slot, id, e, n:s.length, lo, hi, r, aim:z && z[1] === w ? Math.min(r, z[0]) : r, w, first, s, done:s.every(Boolean), feel:(c.feel || {})[slot], last:l};
     });
   }
   const count = d => { const P = plan(d); return [sum(P.map(p => p.s.filter(Boolean).length)), sum(P.map(p => p.n))]; };
   const mins = P => Math.max(5, Math.round((sum(P.map(p => p.n * (p.e.r + 38))) + 240) / 300) * 5);
+  /** Reps per set you really got at today's weight: the average, and the worst set. */
+  function got(p) { const all = p.s.filter(Boolean), at = all.filter(v => v[1] === p.w), g = (at.length ? at : all).map(v => v[0]); return g.length ? [Math.floor(sum(g) / g.length + 1e-9), Math.min(...g)] : [p.r, p.r]; }
   /** What to do next time, from how it felt: e = easy, g = good, h = too hard. */
   function next(p, f) {
-    const {id, e, lo, hi, r} = p, w = p.w, j = step(id), last = p.s[p.s.length - 1], R = last ? last[0] : r; if (e.neck) return {w, r:lo}; if (e.u === 'bw') return {w:0, r:clamp(f === 'e' ? R + 2 : f === 'h' ? R - 1 : R + 1, 3, hi + 5)};
+    const {id, e, lo, hi} = p, w = p.w, j = step(id), [R, low] = got(p), typed = p.s.some(v => v && v[2]); if (e.neck) return {w, r:lo}; if (e.u === 'bw') return {w:0, r:clamp(f === 'e' ? R + 2 : f === 'h' ? R - (typed ? 0 : 1) : R + 1, 3, hi + 5)};
+    if (typed && R <= lo - 3 && w > j) return {w:Math.max(j, Math.min(w - j, to(max1(R, w) / (1 + lo / 30), j))), r:lo, drop:1}; // way short of the range: this weight is too heavy
     const carry = (nw, more) => clamp(Math.round(30 * (max1(R, w || 1) / (nw || 1) - 1)) + more, lo, hi); // same strength, new weight
-    if (p.first && f === 'e') { const n = Math.max(w + j, to(w * 1.3, j)); return {w:n, r:lo}; } if (p.first && f === 'h') return {w:Math.max(0, Math.min(w - j, to(w * .8, j))), r:lo};
-    if (f === 'e') return {w:w + j, r:carry(w + j, 1)}; if (f === 'h') return (S.hard[id] || 0) >= 1 && w > j ? {w:Math.max(j, Math.min(w - j, to(w * .9, j))), r:Math.max(lo, R), drop:1} : {w, r:Math.max(lo, R)};
-    return R + by(e) > hi ? (R >= hi ? {w:w + j, r:carry(w + j, 0)} : {w, r:hi}) : {w, r:Math.max(lo, R + by(e))};
+    const est = Math.floor(max1(R, w) / (1 + hi / 30) / j + 1e-6) * j, up = more => { const nw = Math.max(w + j, est); return {w:nw, r:carry(nw, more)}; }; // way more reps than asked: a bigger jump
+    if (p.first && f === 'e' && low >= lo) { const n = Math.max(w + j, to(w * 1.3, j), est); return {w:n, r:lo}; } if (p.first && f === 'h') return {w:Math.max(0, Math.min(w - j, to(w * .8, j))), r:lo};
+    if (f === 'h') return (S.hard[id] || 0) >= 1 && w > j ? {w:Math.max(j, Math.min(w - j, to(w * .9, j))), r:Math.max(lo, R), drop:1} : {w, r:clamp(R, lo, hi)};
+    if (f === 'e' && low >= lo) return up(1);
+    return low >= hi ? up(0) : {w, r:clamp(R + by(e), lo, hi)};
+  }
+  /** How today's page beats last time: more weight, or more reps at the same weight. */
+  function beat(p) {
+    const l = p.last; if (!l || !l.r || !l.r.length) return null; if (p.w > l.w) return {w:p.w - l.w}; const m = Math.floor(sum(l.r) / l.r.length + 1e-9); return !p.e.neck && p.w === l.w && p.r > m ? {r:p.r - m} : null;
   }
   function warm(p) { if (p.e.r < 120 || p.e.u === 'bw' || !p.w || p.first || p.s.some(Boolean)) return 0; const w = to(p.w * .5, step(p.id)); return w >= 10 ? w : 0; }
 
   /* ---------- finishing a page ---------- */
   const best = (id, s) => { let b = {e:0, w:0, r:0}; s.forEach(([r, w]) => { const e = L[id].u === 'bw' ? r : max1(r, w || 1); if (e > b.e) b = {e:Math.round(e * 10) / 10, w, r}; }); return b; };
   const moved = (id, s) => L[id].u === 'bw' ? 0 : sum(s.map(([r, w]) => r * w)) * (L[id].u === 'each' || L[id].u === 'side' ? 2 : 1) * (L[id].ps ? 2 : 1);
+  /** "Too hard" without a typed number means about one rep short. A number you typed counts as it is. */
+  const real = (s, f) => f === 'h' && !s.some(v => v[2]) ? s.map(([r, w]) => [Math.max(1, r - 1), w]) : s;
   const doneIn = rd => new Set(S.log.filter(l => l.rd === rd).map(l => l.d));
   /** The next page: the first one not done this week. A rest day you already trained past is skipped. */
   function after() {
@@ -70,12 +81,20 @@ const Brain = (() => {
   }
   /** Rest happens by itself: two days after your last page, the rest page is done. */
   function rested() { const l = S.log[S.log.length - 1]; if (l && DAYS[S.next].rest && ago(l.t) >= 2) { finish(S.next); S.log[S.log.length - 1].t = iso(new Date(Date.parse(l.t + 'T12:00') + 864e5)); save(); } }
+  /** A page you left at least half done wraps itself up the next day, under the day you did it. Nothing gets lost. */
+  function wrap() {
+    const out = []; for (const k of Object.keys(S.cur)) {
+      const d = +k, c = S.cur[d], z = c && (c.t1 || c.t0) || 0, t = z > 1e12 ? iso(new Date(z)) : '', [a, b] = count(d); if (a < b / 2 || !a || !t || t === iso() || Date.now() - z < 288e5) continue;
+      finish(d); const l = S.log[S.log.length - 1]; l.t = t; l.x.forEach(q => { if (S.last[q[0]]) S.last[q[0]].t = t; }); out.push({d, a, b, t});
+    }
+    if (out.length) { S.log.sort((x, y) => x.t < y.t ? -1 : x.t > y.t ? 1 : 0); save(); } return out;
+  }
   function finish(d) {
-    const D = DAYS[d], c = S.cur[d] || {s:{}}, P = plan(d), [a, b] = count(d), out = {d, a, b, vol:0, up:[], down:[]}, x = []; if (doneIn(S.round).has(d)) S.round++;
+    const D = DAYS[d], c = S.cur[d] || {s:{}}, P = plan(d), [a, b] = count(d), out = {d, a, b, vol:0, up:[], down:[], higher:0, of:0}, x = []; if (doneIn(S.round).has(d)) S.round++;
     P.forEach(p => {
-      const s = p.s.filter(Boolean); if (!s.length) return; const {id, e} = p, f = p.feel || (p.done ? 'g' : ''), real = f === 'h' ? s.map(([r, w]) => [Math.max(1, r - 1), w]) : s;
-      x.push([id, s, f]); out.vol += moved(id, real); const b0 = S.best[id], b1 = best(id, real); if (!b0 || b1.e > b0.e) S.best[id] = b1;
-      if (!e.neck) { const n = f ? next(p, f) : {w:p.w, r:p.r}; if (e.u !== 'bw') { if (n.w > p.w) out.up.push({id, from:p.w, to:n.w}); else if (n.w < p.w) out.down.push({id, from:p.w, to:n.w}); S.w[id] = n.w; } S.tg[id] = n.r; S.hard[id] = f === 'h' && !n.drop ? (S.hard[id] || 0) + 1 : 0; }
+      const s = p.s.filter(Boolean); if (!s.length) return; const {id, e} = p, f = p.feel || (p.done ? 'g' : ''), had = real(s, f);
+      x.push([id, s, f]); out.vol += moved(id, had); const b0 = S.best[id], b1 = best(id, had); if (!b0 || b1.e > b0.e) S.best[id] = b1;
+      if (!e.neck) { const n = f ? next(p, f) : {w:p.w, r:p.r}; if (f) { out.of++; if (n.w > p.w || (n.w === p.w && n.r > got(p)[0])) out.higher++; } if (e.u !== 'bw') { if (n.w > p.w) out.up.push({id, from:p.w, to:n.w}); else if (n.w < p.w) out.down.push({id, from:p.w, to:n.w}); S.w[id] = n.w; } S.tg[id] = n.r; S.hard[id] = f === 'h' && !n.drop ? (S.hard[id] || 0) + 1 : 0; }
       S.last[id] = {r:s.map(v => v[0]), w:s[s.length - 1][1], t:iso(), f};
     });
     if (d === DELTS) { const N = P.filter(p => p.e.neck); if (N.length && N.every(p => p.done && p.feel !== 'h') && ++S.nk.g >= 2) { S.nk = {i:nstep() + 1, g:0}; delete S.w.nfr; delete S.w.nba; } }
@@ -98,7 +117,7 @@ const Brain = (() => {
     const p = S.bw.filter(b => ago(b[0]) <= days); if (p.length < 2) return null; const x = p.map(b => num(b[0])), y = p.map(b => b[1]), span = x[x.length - 1] - x[0]; if (span < 7) return null;
     const mx = sum(x) / x.length, my = sum(y) / y.length, v = sum(x.map(q => (q - mx) ** 2)); return {rate:sum(x.map((q, i) => (q - mx) * (y[i] - my))) / v * 7, span, now:y[y.length - 1]};
   }
-  const history = id => S.log.flatMap(l => l.x.filter(q => q[0] === id).map(q => { const b = best(id, q[2] === 'h' ? q[1].map(([r, w]) => [Math.max(1, r - 1), w]) : q[1]); return [l.t, b.e, b.w, b.r]; }));
+  const history = id => S.log.flatMap(l => l.x.filter(q => q[0] === id).map(q => { const b = best(id, real(q[1], q[2])); return [l.t, b.e, b.w, b.r]; }));
   /** One verdict and one thing to fix. v: 2 good, 1 close, 0 fix it, -1 too soon. */
   function verdict() {
     const age = ago(S.log.length && S.log[0].t < S.t0 ? S.log[0].t : S.t0), r7 = recent(7), t = trend(), ids = [...new Set(S.log.flatMap(l => l.x.map(q => q[0])))].filter(id => L[id] && !L[id].neck);
@@ -110,6 +129,6 @@ const Brain = (() => {
   function like(v) { // the biggest thing it comes out close to a whole number of
     const q = LIKE.filter(l => v >= l[0] * .9 && v / l[0] < 12).map(l => { const n = Math.max(1, Math.round(v / l[0])); return [n, l[1], Math.abs(v / l[0] - n) / n]; }), c = q.find(l => l[2] < .11) || q.sort((x, y) => x[2] - y[2])[0]; return !c ? '' : c[0] < 2 ? c[1] : `${c[0]} ${c[1].replace(/^an? /, '')}s`;
   }
-  return {iso, ago, num, load, save, set, parse, fresh, mine, plan, count, mins, next, warm, finish, grow, week, color, trend, weight, weighDue, protein, recent, verdict, history, like, best, lifted, easy, rested, used, neck, cur, step, doneIn, get S() { return S; }};
+  return {iso, ago, num, load, save, set, parse, fresh, mine, plan, count, mins, next, got, beat, warm, finish, wrap, grow, week, color, trend, weight, weighDue, protein, recent, verdict, history, like, best, lifted, easy, rested, used, neck, cur, step, doneIn, get S() { return S; }};
 })();
 if (typeof module !== 'undefined') module.exports = Brain;
