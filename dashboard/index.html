@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://api.github.com http://127.0.0.1:* http://localhost:*; manifest-src 'self'; worker-src 'self' blob:; frame-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0e11">
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dashboard">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+<script src="store.js" defer></script><script src="host.js" defer></script><script src="plan.js" defer></script><script src="moment.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+<div id="boot"><h1>Dashboard</h1><p id="slow">It did not open. Nothing you saved is lost. <a href="?fresh">Tap to try again</a></p></div>
+
+<div id="pair" class="page" hidden><div class="mid">
+  <h1>Connect to your PC</h1>
+  <p>On your PC, open Dashboard and press Connect my iPhone. Then point this phone's camera at the code.</p>
+  <button id="paste" class="go">Paste code</button>
+  <p class="soft">Already tapped Copy code on this phone? Tap Paste code.</p>
+  <form id="byhand"><input id="codebox" aria-label="Code" placeholder="Or paste the code here" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button>Connect</button></form>
+  <p id="pairmsg" role="status"></p>
+</div></div>
+
+<div id="setup" class="page" hidden><div class="mid">
+  <h1>Now put it on your Home Screen</h1>
+  <ol>
+    <li><b>Copy your code.</b><span>The Home Screen app needs it once.</span><button id="copycode" class="go">Copy code</button></li>
+    <li><b>Tap Share, then Add to Home Screen.</b><span>Share is the square with the arrow.</span></li>
+    <li><b>Open Dashboard from your Home Screen.</b><span>Tap Paste code. Done.</span></li>
+  </ol>
+  <p class="soft">iPhone can wipe this Safari page after 7 days without use. It doesn't do that to the Home Screen app.</p>
+  <button id="here">Use it in Safari for now</button>
+</div></div>
+
+<div id="home" class="page" hidden>
+  <header><button id="status" class="dot">Opening</button><button id="more" class="quiet">Settings</button></header>
+  <main id="scroll">
+    <section id="card"></section>
+    <section id="quick" class="two"></section>
+    <section id="day"></section>
+    <section id="counts"></section>
+    <section id="zones"></section>
+    <section id="todo"><h2>Tasks</h2><form id="addtask"><input id="task" aria-label="New task" placeholder="Add a task" maxlength="200" autocomplete="off" enterkeyhint="done"><button>Add</button></form><ul id="tasks"></ul></section>
+    <section id="clock"><h2>Timer</h2><div class="three" id="mins"></div><p class="soft">iPhone can't ring this when the app is closed. Need it to ring for sure? Use the Clock app.</p></section>
+  </main>
+  <div id="run" hidden></div>
+  <nav id="dock" aria-label="Apps"></nav>
+</div>
+
+<div id="sheet" class="page" hidden><header><button class="quiet" data-close>&#8249; Back</button><b id="sheetname"></b><span></span></header><main id="sheetbody"></main></div>
+<div id="frame" class="page" hidden><header><button class="quiet" id="leave">&#8249; Back</button><b id="appname"></b><button class="quiet" id="again" hidden>Reload</button></header><div id="stagebox"></div></div>
+<div id="snack" role="status" hidden></div>
+<button id="fresh" hidden>New version. Tap to update</button>
+</body>
+</html>
